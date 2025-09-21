@@ -1,0 +1,127 @@
+import { useState } from "react";
+import swal from "sweetalert";
+
+const Productlist = () => {
+  const [productname, setName] = useState("");
+  const [productprice, setPrice] = useState("");
+  const [productdetails, setDetails] = useState("");
+  const [photo, setPhoto] = useState("");
+
+  const saveProduct = (e) => {
+    e.preventDefault();
+
+    const productData = {
+      productname,
+      productprice,
+      productdetails,
+      photo
+    };
+
+    fetch("http://localhost:1234/productapi", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(productData)
+    })
+      .then((res) => {
+        if (res.ok) {
+          swal("Success", "Product saved successfully!", "success");
+          
+          setName("");
+          setPrice("");
+          setDetails("");
+          setPhoto("");
+        } else {
+          throw new Error("Failed to save product");
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        swal("Error", "Failed to save product", "error");
+      });
+  };
+
+  return (
+    <div className="container mt-4">
+      <h3 className="text-center text-info">Enter Product Details</h3>
+      <p className="text-center text-danger">
+        The * Marked fields are mandatory
+      </p>
+
+      <form onSubmit={saveProduct}>
+        <div className="row mb-3">
+          <div className="col-md-4">
+            <label className="form-label">
+              Product Name <span style={{ color: "red" }}>*</span>
+            </label>
+            <input
+              type="text"
+              className="form-control"
+              value={productname}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          </div>
+          <div className="col-md-4">
+            <label className="form-label">
+              Product Price <span style={{ color: "red" }}>*</span>
+            </label>
+            <input
+              type="number"
+              className="form-control"
+              value={productprice}
+              onChange={(e) => setPrice(e.target.value)}
+              required
+            />
+          </div>
+          <div className="col-md-4">
+            <label className="form-label">
+              Product Photo URL <span style={{ color: "red" }}>*</span>
+            </label>
+            <input
+              type="url"
+              className="form-control"
+              value={photo}
+              onChange={(e) => setPhoto(e.target.value)}
+              required
+            />
+          </div>
+        </div>
+
+        <div className="mb-3">
+          <label className="form-label">
+            Product Description <span style={{ color: "red" }}>*</span>
+          </label>
+          <textarea
+            className="form-control"
+            rows="2"
+            value={productdetails}
+            onChange={(e) => setDetails(e.target.value)}
+            required
+          ></textarea>
+        </div>
+
+        <div className="text-center">
+          <button type="submit" className="btn btn-success me-2">
+            Save Product
+          </button>
+          <button
+            type="button"
+            className="btn btn-warning"
+            onClick={() => {
+              setName("");
+              setPrice("");
+              setDetails("");
+              setPhoto("");
+            }}
+          >
+            Clear All
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default Productlist;
